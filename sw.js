@@ -50,7 +50,7 @@ async function blob(id) {
   return b instanceof Blob ? new Response(b, { headers: { 'Content-Type': b.type, 'Cache-Control': 'private, max-age=86400' } }) : new Response('', { status: b === 404 ? 404 : 503 });
 }
 async function shell(e) {
-  const c = await caches.open(SHELL), key = e.request.mode === 'navigate' ? './' : e.request;
+  const c = await caches.open(SHELL), path = new URL(e.request.url).pathname, home = new URL(self.registration.scope).pathname, key = path === home || path === home + 'index.html' ? './' : e.request;
   const old = () => c.match(key, { ignoreSearch: true });
   try {
     const net = fetch(e.request, { cache: 'no-cache' }).then(r => { if (r.ok && r.type === 'basic') c.put(key, r.clone()); return r });
